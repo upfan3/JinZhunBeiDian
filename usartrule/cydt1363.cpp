@@ -1926,7 +1926,7 @@ void CYDT1363::set4A44(void)////锂电模告警量
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&ENVTEMP_TEMP_HIGH);//环境温度高
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&ENVTEMP_TEMP_LOW);//环境温度低
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_SOC_LOW);//SOC低
-												SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
+						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_CHG_MOS_BROKEN);//充电MOS故障
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_DHG_MOS_BROKEN);//放电MOS故障
 

@@ -444,7 +444,7 @@ u8 setMenu(Item **ppItem)
 				   
 				  SetScreenItem(pSetPara,   (u8 *)"参数设置" ,NULL,(u8 *)(&pSYSMenu),NEXT_SCREEN);
 					SetScreenItem(NULL,       (u8 *)"工厂设置 ",NULL,(u8 *)(&pSysParaSetMenu),NEXT_SCREEN);
-					SetScreenItem(NULL,       (u8 *)"锂电设置 ",NULL,(u8 *)(&pBatterySetMenu),NEXT_SCREEN);
+//					SetScreenItem(NULL,       (u8 *)"锂电设置 ",NULL,(u8 *)(&pBatterySetMenu),NEXT_SCREEN);
 					SetScreenItem(NULL,       (u8 *)"备电设置 ",NULL,(u8 *)(&pBatteryCutMenu),NEXT_SCREEN);
 					SetScreenItem(NULL,       (u8 *)"智能空开设置 ",NULL,(u8 *)(&pSetBranchMenu),NEXT_SCREEN);
 //					SetScreenItem(NULL,       (u8 *)"扩展单元设置",NULL,(u8 *)(&pBattMenu),NEXT_SCREEN);//
