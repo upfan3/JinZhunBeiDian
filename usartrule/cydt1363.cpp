@@ -759,7 +759,7 @@ void CYDT1363::DuleWith1363Data(void)//1363协议打包处理
 							}
 							else if(m_cid2==0xA8)
 							{
-//									set42A8();
+	//								set42A8();
 							}
 							else if(m_cid2==0xA9)
 							{
@@ -1059,14 +1059,7 @@ void CYDT1363::set4241(void)//直流瓶获取模拟量量化数据
 											//SetFourByteData(bkTime);
 				              SetFourByteData((float)battRuntime);//电池后备时间
 
-										  float remainPercent = 0;
-														  if(totalBattCap > 0)
-														  {
-															  remainPercent = (float)remainCapSum / totalBattCap;
-															  if(remainPercent > 100)
-																  remainPercent = 100;
-														  }
-														  SetFourByteData(remainPercent);//电池剩余容量Ah
+										  SetFourByteData((float)remainCapSum/totalBattCap);//电池剩余容量Ah
 //										  SetFourByteData(((float)(*(u16*)&gpSysData[BATT_SOC]))/100/*00*gSetBattC*/);//电池剩余容量Ah
 //					            SetFourByteData(battGroud);//电池温度数Q
 											SetFourByteData(0,0x20);//电池温度数Q
@@ -1933,7 +1926,7 @@ void CYDT1363::set4A44(void)////锂电模告警量
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&ENVTEMP_TEMP_HIGH);//环境温度高
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&ENVTEMP_TEMP_LOW);//环境温度低
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_SOC_LOW);//SOC低
-						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
+												SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_CHG_MOS_BROKEN);//充电MOS故障
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_DHG_MOS_BROKEN);//放电MOS故障
 
@@ -1944,7 +1937,6 @@ void CYDT1363::set4A44(void)////锂电模告警量
 			  if(batt[command_group-1].Nexttime>1)
 				{
 					  SetOneByteData(m_dataflag); 
-
 					  SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_OVER_CHG);//过充
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_OVER_DHG);//过放
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_TEMP_HIGH);//电池温度高
@@ -1959,8 +1951,8 @@ void CYDT1363::set4A44(void)////锂电模告警量
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_TEMP_LOW);//电池温度低
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&ENVTEMP_TEMP_HIGH);//环境温度高
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&ENVTEMP_TEMP_LOW);//环境温度低
-            SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_SOC_LOW);//SOC低
-						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
+			SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_SOC_LOW);//SOC低
+									SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_CHG_MOS_BROKEN);//充电MOS故障
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_DHG_MOS_BROKEN);//放电MOS故障
 					  
