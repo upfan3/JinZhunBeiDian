@@ -479,7 +479,7 @@ void battCut(u8 addr)
 {
 			u8 index = addr - 1;
 			u16 dcVolt = *((u16 *)&gpSysData[DCVOLTAGE]);
-//					setDisChargeMospara = MOS_ON;
+
 			if(dcVolt <= Volcut)
 			{
 				pgh52c0->setdo(2);      // K1接触器关断
@@ -507,9 +507,9 @@ void battCut(u8 addr)
 				}
 			}
 
-			if((gh52c0.m_result[2]) > 50)
+			if(gh52c0.m_result[2] > 50)
 			{
-				if((dcVolt > recoverVol))
+				if(dcVolt > recoverVol)
 				{
 					if(setChargeMospara != MOS_ON)
 					{
@@ -517,15 +517,10 @@ void battCut(u8 addr)
 						RequestBattMosUrgent();
 					}
 
-//					if((batt[index].Vbat > 0)  )//&&(recvBattEnd == 1)
-//					{
-//						recvBattEnd = 0;
-
 						pgh52c0->clrdo(2);      // K1接触器导通
 						contactorOpen = 0;
 
 						powerBreak = 0;
-//					}
 
 					if(totalSOC == 10000)
 					{
@@ -537,6 +532,17 @@ void battCut(u8 addr)
 						}
 					}
 				}
+				else
+				{
+						if(setChargeMospara != MOS_OFF)
+					{
+						setChargeMospara = MOS_OFF;
+						RequestBattMosUrgent();
+					}
+
+				}
+
+				
 			}
 
 			if(contactorOpen == 0)

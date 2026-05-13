@@ -4086,11 +4086,17 @@ void SetBattCut(Screen *pCurrentScreen)
 {
 		if((pCurrentScreen->m_pItem[pCurrentScreen->m_head+pCurrentScreen->m_coursItem]).st_plink==&pdisDisPlayData[0])
 		{
-			 CheckParaBoundary((u16 *) &pdisDisPlayData[10],4200,5500);//备电切换阈值
+			 CheckParaBoundary((u16 *) &pdisDisPlayData[0],4200,5500);//备电切换阈值
 				if(genterflag==1)
 				{
 					Volcut=(*(u16 *)&pdisDisPlayData[0]);
 					
+					if(recoverVol < Volcut)
+					{
+						recoverVol = Volcut;
+						pgh52c0->savePara(&recoverVol);
+					}
+
 					pgh52c0->savePara(&Volcut);
 					genterflag=0;
 					
