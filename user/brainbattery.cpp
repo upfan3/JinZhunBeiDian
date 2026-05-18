@@ -79,6 +79,8 @@ u32 totalSOC = 10000;
 u32 totalSOH = 0;
 u16 vagBatVolt = 5300;
 u32 totalBattCap = 0;
+u16 maxBattVol = 0;
+u16 minBattVol = 0;
 
 
 SetBattery setbatt;
@@ -269,50 +271,57 @@ void SetBatteryDataIn(u8 _cmd,u8 _addr,u8  *pdat)
 
 
 void calculateTotalData(void)
-{ //static u8 vailbat = 0;
-	  		   if(recvBattCount[0] >= onlineNum)  //轮询完所有模块后，计算总值
-					 {
-				     totalBattI=0;
-					   totalSOC = 0;
-             totalSOH = 0;
-						 totalBattCap = 0;
-					  // vagBatVolt = 0;
-						 u8 vailbatCount = 0;
-						 u32 temVolt = 0;
+{
+    if(recvBattCount[0] >= onlineNum)
+    {
+        totalBattI = 0;
+        totalSOC = 0;
+        totalSOH = 0;
+        totalBattCap = 0;
+        u8 vailbatCount = 0;
+        u32 temVolt = 0;
 
-						
+        u8 firstIn = 1;                          // ← 1，不是 0
 
-							  for(u8 i=0;i<onlineNum;i++)
-							 {
-							   totalBattI  = totalBattI + batt[i].Ibus/10;
-								 
-								 totalSOC = totalSOC + ((batt[i].B_SOC*batt[i].B_SOH)/100)*(batt[i].B_capacity/100);
-								 
-								 totalSOH  = totalSOH + ((batt[i].B_SOH*batt[i].B_capacity)/10000);
-								 
-								 totalBattCap = totalBattCap + batt[i].B_capacity/100;
-								 
-							   if(batt[i].Vbat>0){
-								 temVolt = temVolt + batt[i].Vbat;
-							    vailbatCount++;}
-								 
-							 }
-							 
-							 
-							  totalSOC=totalSOC/totalSOH;
-							 
-							  if(vailbatCount>0)
-								{
-									  vagBatVolt =  temVolt/vailbatCount;
-								}
-							 
-							 
-							  recvBattCount[0]=0;
-							 
-					  }
-				
+        for(u8 i = 0; i < onlineNum; i++)
+        {
+            totalBattI  = totalBattI + batt[i].Ibus / 10;
+
+            totalSOC = totalSOC + ((batt[i].B_SOC * batt[i].B_SOH) / 100) * (batt[i].B_capacity / 100);
+
+            totalSOH  = totalSOH + ((batt[i].B_SOH * batt[i].B_capacity) / 10000);
+
+            totalBattCap = totalBattCap + batt[i].B_capacity / 100;
+
+            if(batt[i].Vbat > 0)
+            {
+                temVolt = temVolt + batt[i].Vbat;
+                vailbatCount++;
+
+                if(firstIn)                      // ← 首次初始化 max/min
+                {
+                    maxBattVol = batt[i].Vbat;
+                    minBattVol = batt[i].Vbat;
+                    firstIn = 0;
+                }
+                else
+                {
+                    if(batt[i].Vbat > maxBattVol)
+                        maxBattVol = batt[i].Vbat;
+                    if(batt[i].Vbat < minBattVol)
+                        minBattVol = batt[i].Vbat;
+                }
+            }
+        }
+
+        totalSOC = totalSOC / totalSOH;
+
+        if(vailbatCount > 0)
+            vagBatVolt = temVolt / vailbatCount;
+
+        recvBattCount[0] = 0;
+    }
 }
-
 
 void BattCmdPolling(void)
 {
@@ -987,7 +996,7 @@ static u8 battMosUrgentFlag = 0;
 static u8 battMosUrgentAddr = BATTERY_START_ADDR;
 static u8 battMosUrgentStep = 0;
 
-void RequestBattMosUrgent(void)
+void setBattMosAndRequest(u8 *pMos,CtrlState MOS)
 {
 	battMosUrgentFlag = 1;
 	battMosUrgentAddr = BATTERY_START_ADDR;

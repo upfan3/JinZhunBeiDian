@@ -71,6 +71,7 @@ void TIM2_Init(void)//1ms÷–∂œ“ª¥Œ
 //u16 gtimeCount100ms=0;
 u16 gtimeCount1ms=0;
 u32 gtimeCount1s=0;
+u8 battTime=0;
 
 #ifdef __cplusplus
  extern "C" {

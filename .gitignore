@@ -30,6 +30,9 @@
 *.uvprojx.bak
 *.uvoptx.bak
 
+# Keil 编辑临时文件
+*.TMP
+
 # --- 通用忽略 ---
 *.~*
 Thumbs.db

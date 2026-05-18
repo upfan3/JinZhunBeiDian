@@ -13,7 +13,7 @@ extern u32 gTotalMrEnergy;
 extern u16 gpower[3];
 extern u8 stopPowrSupply;
 extern u8 powerBreak;
-extern void RequestBattMosUrgent(void);
+extern void setBattMosAndRequest(u8 *pMos,CtrlState MOS);
 u8 usart3ConnetTimeOut=0;
 u8 acdelay=140;
 u16 downloadstatus[6]={0,0,0,0,0,0};
@@ -25,8 +25,11 @@ TestLogicFlag testFlag = {0,1,1};
 u8 setDisChargeMospara = 0xFF;
 u8 setChargeMospara = 0xFF;
 u8 contactorOpen = 0;   // 0: K1接触器导通，1: K1接触器关断
+u8 startupBattCheckDone = 0;
 
 u32 startEnergy[2]={0,0};
+extern u8 battTime;
+
 void DownElectronicOnTick(void) //下电延时计数，每秒调用1次
 {
 	
@@ -477,106 +480,81 @@ extern h52c0 gh52c0;
 
 void battCut(u8 addr)
 {
-			u8 index = addr - 1;
-			u16 dcVolt = *((u16 *)&gpSysData[DCVOLTAGE]);
+    u8 index = addr - 1;
+    u16 dcVolt = *((u16 *)&gpSysData[DCVOLTAGE]);
 
-			if(dcVolt <= Volcut)
-			{
-				pgh52c0->setdo(2);      // K1接触器关断
-				contactorOpen = 1;
+    // ===== 启动：上电发送 MOS ON =====
+    if (!startupBattCheckDone)
+    {
+        setBattMosAndRequest(&setChargeMospara, MOS_ON);
+        setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+        startupBattCheckDone = 1;
+    }
 
-				if(setDisChargeMospara != MOS_ON)
-				{
-					setDisChargeMospara = MOS_ON;
-					RequestBattMosUrgent();
-				}
-				powerBreak = 1;
-			}
+    // ===== 启动：等 minBattVol 有效后判断电压 =====
+    static bool voltCheckDone = false;
+    if (!voltCheckDone && minBattVol > 0)
+    {
+        if (minBattVol > 4320)
+        {
+            pgh52c0->setdo(2);
+            contactorOpen = 1;
+        }
+        voltCheckDone = true;
+    }
 
-			if(contactorOpen == 1)
-			{
-				if((batt[index].Vbat > 0) &&
-				   (dcVolt >= batt[index].Vbat) &&
-				   (totalBattI >= 0))
-				{
-					if(setChargeMospara != MOS_OFF)
-					{
-						setChargeMospara = MOS_OFF;
-						RequestBattMosUrgent();
-					}
-				}
-			}
+    // ===== 有充电电流 =====
+    if (gh52c0.m_result[2] > 5)
+    {
+					pgh52c0->clrdo(2);
+        if (dcVolt >= recoverVol)
+        {
+            setBattMosAndRequest(&setChargeMospara, MOS_ON);
 
-			if(gh52c0.m_result[2] > 50)
-			{
-				if(dcVolt > recoverVol)
-				{
-					if(setChargeMospara != MOS_ON)
-					{
-						setChargeMospara = MOS_ON;
-						RequestBattMosUrgent();
-					}
-
-						pgh52c0->clrdo(2);      // K1接触器导通
-						contactorOpen = 0;
-
-						powerBreak = 0;
-
-					if(totalSOC == 10000)
-					{
-						if(totalBattI == 0)
-						{
-							g_devStatusFlags &= ~FLAG_CHARGING;
-							g_devStatusFlags |= FLAG_NORMAL;
-							powerBreak = 0;
-						}
-					}
-				}
-				else
-				{
-						if(setChargeMospara != MOS_OFF)
-					{
-						setChargeMospara = MOS_OFF;
-						RequestBattMosUrgent();
-					}
-
-				}
-
+            contactorOpen = 0;
+            powerBreak = 0;
+        }
 				
-			}
-
-			if(contactorOpen == 0)
-			{
-				if((dcVolt > 4840) && (totalBattI <= 0))
+				if(battTime>15)
 				{
-					if(setDisChargeMospara != MOS_OFF)
-					{
-						setDisChargeMospara = MOS_OFF;
-						RequestBattMosUrgent();
-					}
+						battTime =0;
+						if (dcVolt < recoverVol)
+            setBattMosAndRequest(&setChargeMospara, MOS_OFF);
 				}
-//				else if((dcVolt <= 4840) && (totalBattI <= 0))
-//				{
-//					setDisChargeMospara = MOS_ON;
-//				}
-			}
 
-			if(totalBattI < 0)
-			{
-				g_devStatusFlags &= ~(FLAG_CHARGING | FLAG_NORMAL | FLAG_OFF);
-				g_devStatusFlags |= FLAG_DISCHARGING;
-			}
-			else if(totalBattI > 0)
-			{
-				g_devStatusFlags &= ~(FLAG_DISCHARGING | FLAG_NORMAL | FLAG_OFF);
-				g_devStatusFlags |= FLAG_CHARGING;
-			}
-			else
-			{
-				g_devStatusFlags &= ~(FLAG_DISCHARGING | FLAG_CHARGING | FLAG_OFF);
-				g_devStatusFlags |= FLAG_NORMAL;
-			}
+
+    }
+    // ===== 无充电电流 =====
+    else
+    {
+        if (minBattVol > 4320)
+        {
+						pgh52c0->setdo(2);
+            setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+            contactorOpen = 1;
+            powerBreak = 1;
+        }
+    }
+
+
+    // ===== 状态标志 =====
+    if (totalBattI < 0)
+    {
+        g_devStatusFlags &= ~(FLAG_CHARGING | FLAG_NORMAL | FLAG_OFF);
+        g_devStatusFlags |= FLAG_DISCHARGING;
+    }
+    else if (totalBattI > 0)
+    {
+        g_devStatusFlags &= ~(FLAG_DISCHARGING | FLAG_NORMAL | FLAG_OFF);
+        g_devStatusFlags |= FLAG_CHARGING;
+    }
+    else
+    {
+        g_devStatusFlags &= ~(FLAG_DISCHARGING | FLAG_CHARGING | FLAG_OFF);
+        g_devStatusFlags |= FLAG_NORMAL;
+    }
 }
+
 u8 sw =0;
 void SetBatteryflag( CtrlState state)
 {

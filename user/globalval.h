@@ -1348,4 +1348,7 @@ extern u32 remainCapSum ;
 extern u32 totalBattCap;
 extern u8 powerBreak;
 
+extern u16 maxBattVol;
+extern u16 minBattVol;
+
 #endif
