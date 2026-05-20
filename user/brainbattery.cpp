@@ -996,12 +996,17 @@ static u8 battMosUrgentFlag = 0;
 static u8 battMosUrgentAddr = BATTERY_START_ADDR;
 static u8 battMosUrgentStep = 0;
 
-void setBattMosAndRequest(u8 *pMos,CtrlState MOS)
+void setBattMosAndRequest(u8 *pMosPara, CtrlState state)
 {
-	battMosUrgentFlag = 1;
-	battMosUrgentAddr = BATTERY_START_ADDR;
-	battMosUrgentStep = 0;
+    if (*pMosPara != state)
+    {
+        *pMosPara = state;
+        battMosUrgentFlag = 1;
+        battMosUrgentAddr = BATTERY_START_ADDR;
+        battMosUrgentStep = 0;
+    }
 }
+
 u8 ydtQueryCmd[4] = {0x42,0x44,0x45,0x47};// 0x42,0x44,0x45,
 //u8 test[2] = {0x63,0x12};
 void BattCmdPollingCommon(bool parseDoneFlag)
@@ -1210,15 +1215,15 @@ void parseBatteryData(u8 address, u8* hexFrame, u16 hexDataLength,u8 rtn)
 		
 		for(u8 j = 0; j < 4; j++)
 		{
-			u16 cellTmpValue = swapTwoBytes(telemetryData->coreTemp[j]);
-			cellTmpValue = cellTmpValue / 100;
+			s16 rawTemp = (s16)swapTwoBytes(telemetryData->coreTemp[j]);
+			s16 cellTmpValue = rawTemp - 2731;//Ð­ÒéÆ«²îÖµ
 			batt[address - 1].CellTemp[j] = cellTmpValue;
 			
-			if(cellTempMax == 0)
+			if(j == 0)
+			{
 				cellTempMax = cellTmpValue;
-			
-			if(cellTempMin == 0)
 				cellTempMin = cellTmpValue;
+			}
 			
 			if(cellTmpValue > cellTempMax)
 				cellTempMax = cellTmpValue;

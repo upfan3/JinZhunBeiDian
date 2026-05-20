@@ -13,7 +13,7 @@ extern u32 gTotalMrEnergy;
 extern u16 gpower[3];
 extern u8 stopPowrSupply;
 extern u8 powerBreak;
-extern void setBattMosAndRequest(u8 *pMos,CtrlState MOS);
+extern void setBattMosAndRequest(u8 *pMosPara, CtrlState state);
 u8 usart3ConnetTimeOut=0;
 u8 acdelay=140;
 u16 downloadstatus[6]={0,0,0,0,0,0};
@@ -22,8 +22,8 @@ u16 downloadstatus[6]={0,0,0,0,0,0};
 
 u8 setBattParaAddr = 0;
 TestLogicFlag testFlag = {0,1,1};
-u8 setDisChargeMospara = 0xFF;
-u8 setChargeMospara = 0xFF;
+u8 setDisChargeMospara = MOS_ON;
+u8 setChargeMospara = MOS_ON;
 u8 contactorOpen = 0;   // 0: K1接触器导通，1: K1接触器关断
 u8 startupBattCheckDone = 0;
 
@@ -55,7 +55,7 @@ void DownElectronicOnTick(void) //下电延时计数，每秒调用1次
 	for(u8 i=0;i<6;i++)
 	{
 	
-		
+			
 		 if((gAcFlag==0)&&(downloadstatus[i]==0))//停电交流&非下电状态倒计时
 		 {
 
@@ -504,7 +504,7 @@ void battCut(u8 addr)
     }
 
     // ===== 有充电电流 =====
-    if (gh52c0.m_result[2] > 5)
+    if (gh52c0.m_result[2] > 10)
     {
 					pgh52c0->clrdo(2);
         if (dcVolt >= recoverVol)

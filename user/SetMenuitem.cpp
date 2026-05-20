@@ -3834,7 +3834,7 @@ void Update_BattData(Screen *pCurrentScreen)
 	(*(u16 *)&pdisDisPlayData[2])=batt[battID[0]-1].Vbat;		//电池电压
 	(*(u16 *)&pdisDisPlayData[4])=batt[battID[0]-1].Ibus;		//充放电流
 	(*(u16 *)&pdisDisPlayData[6])=batt[battID[0]-1].B_Status;	//充放状态
-	(*(u16 *)&pdisDisPlayData[8])=batt[battID[0]-1].CellTempMax*10;		//电池温度 
+	(*(u16 *)&pdisDisPlayData[8])=batt[battID[0]-1].CellTempMax;		//电池温度 
 	(*(u16 *)&pdisDisPlayData[10])=batt[battID[0]-1].Cell_Num;	//电池芯数
 	(*(u16 *)&pdisDisPlayData[12])=batt[battID[0]-1].B_SOC;		//SOC
 	(*(u16 *)&pdisDisPlayData[14])=batt[battID[0]-1].B_SOH;		//SOH
