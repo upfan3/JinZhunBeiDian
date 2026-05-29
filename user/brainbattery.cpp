@@ -595,13 +595,20 @@ void detectBatteryOnline(void)
 			{
 				
 				   if(batt[i].Nexttime>1)
+					 {
 				     batt[i].Nexttime--;  
+						batt[i].BattWarning &= ~BATT_COM_BROKEN;
+					 }
+
            else if(batt[i].Nexttime == 1)
 					 {
 							memset( &batt[i].Vbus ,0, sizeof(Battery));
 					 }
 
-
+					if(batt[i].Nexttime==0)
+					{
+						batt[i].BattWarning |= BATT_COM_BROKEN;
+					}
 					 
 			}
 			
@@ -628,25 +635,25 @@ void detectBatteryOnline(void)
 
 void SetBattWarning(void)
 {
-	   AlarmType WarnType[14]={ 
+	   AlarmType WarnType[15]={ 
 			                        ENVTEMP         ,ENVTEMP           ,BATT_CELL_VOLT   ,
 		                          BATT_CELL_VOLT  ,BATTSUPPLY_ALARM  ,BATTSUPPLY_ALARM ,
 		                          BATTDOWN_ALARM  ,BATTDOWN_ALARM    ,BATTDOWN_ALARM   ,  
 		                          BATTSOC         ,BATTDOWN_ALARM    ,MOS_TEMP				 ,
-															MOS_STATUS			,MOS_STATUS
+															MOS_STATUS			,MOS_STATUS        ,BATT_COM
 		                        };
- AlarmBehavior Behavior[14]={ HIGH_    ,LOW_      ,HIGH_    , 
+ AlarmBehavior Behavior[15]={ HIGH_    ,LOW_      ,HIGH_    , 
 	                            LOW_     ,HIGH_     ,LOW_     ,
 	                            SHORT    ,OVER_DHG  ,OVER_CHG , 
 	                            LOW_     ,VOLT_DIFF_OVER 			,HIGH_,
-															NO			 ,BROKEN		,
+															BROKEN	 ,BROKEN		,BROKEN
                              };
-		       u32 WarnCode[14]={ 
+		       u32 WarnCode[15]={ 
 						                  ENVTEMP_TEMP_HIGH  ,ENVTEMP_TEMP_LOW ,BATT_CELL_VOLT_HIGH ,
 					                    BATT_CELL_VOLT_LOW ,BATT_VOLT_HIGH   ,BATT_VOLT_LOW       ,
 					                    BATT_SHORT         ,BATT_OVER_DHG    ,BATT_OVER_CHG       ,
 					                    BATT_SOC_LOW       ,BATT_VOLT_DIFF_OVER,BATT_MOS_TEMP_HIGH,
-															BATT_CHG_MOS_BROKEN,BATT_DHG_MOS_BROKEN
+															BATT_CHG_MOS_BROKEN,BATT_DHG_MOS_BROKEN,BATT_COM_BROKEN
 					                  };
 			
 			 static u8 prBattTempHigh[LI_BATTERY_NUM]={0};
@@ -687,14 +694,27 @@ void SetBattWarning(void)
 									
 								 }
 							}
-//							else if((batt[i].prBattWarning & WarnCode[j]) ==0)
-//							{
 
-//							
-//							}
 							
 						}
 						
+						
+							 if(batt[i].Nexttime==0)
+							 {
+								 if((batt[i].BattWarning & BATT_COM_BROKEN ) == BATT_COM_BROKEN) 
+								 {
+									   addAlarm(BATT_COM,i+1,BROKEN);
+											batt[i].prBattWarning|= BATT_COM_BROKEN;
+								 }
+							 }
+							 else
+							 {
+									if((batt[i].BattWarning & BATT_DHG_TEMP_HIGH) == 0)
+									{
+									   minusAlarm(BATT_COM,i+1,BROKEN);
+									 batt[i].prBattWarning &= ~BATT_COM_BROKEN;
+									}
+							 }
 						
 						 //µç³ØÎÂ¶È¸ß
 							if(prBattTempHigh[i] == 0)

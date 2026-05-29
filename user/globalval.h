@@ -230,6 +230,8 @@
 #define BATT_CHG_MOS_BROKEN 0x00010000UL //电池充电MOS故障
 #define BATT_DHG_MOS_BROKEN 0x00020000UL //电池放电MOS故障
 
+#define BATT_COM_BROKEN   0x00040000UL //电池通信断开
+
 #define AIR_READ_CMD    0x03    // 读命令功能码
 #define AIR_WRITE_CMD    0x06    // 写命令功能码
 #define COOLING_REG_ADDR 0x0A	  // 制冷点寄存器地址
@@ -385,9 +387,11 @@ enum AlarmType
 	 BATT_CELL_VOLT,//电池单体电压   8
 	
 //	 FRQ,//交流频率    9
-	 MOS_STATUS,
+	 MOS_STATUS,//MOS管状态
 	
-	 OWR_PHA,//A相缺相 10
+	 BATT_COM,//电池通信
+		
+//	 OWR_PHA,//A相缺相 10
 	 OWR_PHB,//B相缺相 11
 	 OWR_PHC,//C相缺相 12
 	 

@@ -757,7 +757,7 @@ void OnTickAlarm(void)//告警产生
 								   //停电时，交流缺相A恢复
 								  {
 												 if(gpAlarmbit->bit_OWR_PHA==1) 
-													 minusAlarm(OWR_PHA,0,NO);
+//													 minusAlarm(OWR_PHA,0,NO);
 													gpAlarmbit->bit_OWR_PHA=0;
 
 									}
@@ -823,14 +823,14 @@ void OnTickAlarm(void)//告警产生
 											 if((pgACmointor->st_Ua<5000)&&((gAcPhase&0x04)==0x04))
 											 {
 												if(gpAlarmbit->bit_OWR_PHA==0) 
-												 addAlarm(OWR_PHA,0,NO);
+//												 addAlarm(OWR_PHA,0,NO);
 												 gpAlarmbit->bit_OWR_PHA=1;
 													acAlarmV[0]=3;
 											 }
 											 else
 											 {
 												 if(gpAlarmbit->bit_OWR_PHA==1) 
-													 minusAlarm(OWR_PHA,0,NO);
+//													 minusAlarm(OWR_PHA,0,NO);
 													gpAlarmbit->bit_OWR_PHA=0;
 
 											 }

@@ -1462,7 +1462,8 @@ void CYDT1363::set4280(void)//直流屏获取输入状态
 	                if(command_group==0xff)
 	                 SetOneByteData(1);//直流屏数量 M=1
 /////////////////////////直流屏的状态状态/////////////////////////////////////////////////////
-									 SetOneByteData(gcourrentWorkStatus);//充电状态
+//									 SetOneByteData(gcourrentWorkStatus);//充电状态
+									 SetOneByteData(0, 0x20);//充电状态
 									 SetOneByteData(gSleepOnoff);//节能状态		
 									 SetOneByteData(1);//铁塔自定义字段数量 a
 									 SetOneByteData(gPeakShaveOnoff);//削峰状态
@@ -1929,6 +1930,7 @@ void CYDT1363::set4A44(void)////锂电模告警量
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_CHG_MOS_BROKEN);//充电MOS故障
 						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_DHG_MOS_BROKEN);//放电MOS故障
+						SetOneByteSwitchStatus(0x01,batt[i].prBattWarning&BATT_COM_BROKEN);//电池通信故障
 
 					}
 			}	
@@ -1955,6 +1957,7 @@ void CYDT1363::set4A44(void)////锂电模告警量
 									SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_MOS_TEMP_HIGH);//MOS温度高
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_CHG_MOS_BROKEN);//充电MOS故障
 						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_DHG_MOS_BROKEN);//放电MOS故障
+						SetOneByteSwitchStatus(0x01,batt[command_group-1].prBattWarning&BATT_COM_BROKEN);//电池通信故障
 					  
 				}
 				else

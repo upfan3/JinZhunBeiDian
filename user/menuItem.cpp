@@ -146,7 +146,7 @@ const u8 * ALarmList[]={(const u8 *)"ÎÞ",(const u8 *)"Êä³öµçÑ¹",(const u8 *)"µç³
 	                   ,(const u8 *)"MOSÎÂ¶È",(const u8 *)"µç³Ø³äµçÎÂ¶È",(const u8 *)"µç³Ø·ÅµçÎÂ¶È"
 										 ,(const u8 *)"Ä£¿éÊäÈëµçÁ÷",(const u8 *)"À©Õ¹µ¥Ôª",(const u8 *)"µç³Øµ¥ÌåµçÑ¹"
 										 ,(const u8 *)"MOS"
-										 ,(const u8 *)"È±AÏà" ,(const u8 *)"È±BÏà"  ,(const u8 *)"È±CÏà"    
+										 ,(const u8 *)"µç³ØÍ¨ÐÅ" ,(const u8 *)"È±BÏà"  ,(const u8 *)"È±CÏà"    
 	                   ,(const u8 *)"·ÖÂ·",(const u8 *)"ÖÇÄÜ¿Õ¿ª",(const u8 *)"Ä£¿é"
 										 ,(const u8 *)"µç³ØÎÂ¶È",(const u8 *)"»·¾³ÎÂ¶È"
 										 ,(const u8 *)"µç³Ø",(const u8 *)"¹©µç"//µç³Ø¹©µç
@@ -671,8 +671,8 @@ u8 setMenu(Item **ppItem)
 			 if(pDCDMenu!=NULL)
 			 {
 		
-				  SetScreenItem(pDCDMenu,(u8 *)"%l  %l %l %l %l",      Worklis, pdisDisPlayData,NONE_DO); 
-					SetScreenItem(NULL,   (u8 *)"Ö±Á÷µçÑ¹    %F.2V",    &gpSysData[DCVOLTAGE], 0,SCREEN_TWO_BYTE);
+//				  SetScreenItem(pDCDMenu,(u8 *)"%l  %l %l %l %l",      Worklis, pdisDisPlayData,NONE_DO); 
+					SetScreenItem(pDCDMenu,   (u8 *)"Ö±Á÷µçÑ¹    %F.2V",    &gpSysData[DCVOLTAGE], 0,SCREEN_TWO_BYTE);
 					SetScreenItem(NULL, (u8 *)"¸ºÔØµçÁ÷    %F.1A", &gpSysData[USER_CURR], 0, SCREEN_TWO_BYTE);
   			  SetScreenItem(NULL,   (u8 *)"µç³ØµçÁ÷    %F.1A" ,   &totalBattI,0,SCREEN_TWO_BYTE);//BATT_SOC				
 				  SetScreenItem(NULL,   (u8 *)"µç³ØSOC     %F.2%",     &totalSOC,0,SCREEN_FOUR_BYTE);//

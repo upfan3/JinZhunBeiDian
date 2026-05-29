@@ -527,13 +527,12 @@ void battCut(u8 addr)
     // ===== 无充电电流 =====
     else
     {
-        if (minBattVol > 4320)
-        {
+
 						pgh52c0->setdo(2);
             setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
             contactorOpen = 1;
             powerBreak = 1;
-        }
+        
     }
 
 
@@ -572,10 +571,9 @@ void battCutCmd(u8 num)
 
     for(u8 i = 0; i < num; i++)
     {
-        if(batt[i].Vbat > 0)
-        {
+
             battCut(i + 1);
-        }
+
     }
 }
 
