@@ -3805,11 +3805,11 @@ void Update_BattData(Screen *pCurrentScreen)
 		battID[0]=1;
 	}
 	
-	if(batt[battID[0]-1].MOS_Charg==0x55)
+	if(batt[battID[0]-1].MOS_Charg==0x55&&batt[battID[0]-1].B_Status!=2)
 	{
 			(*(u16 *)&pdisDisPlayData[18])=0;	//MOS³ä×´Ì¬
 	}
-	else if(batt[battID[0]-1].MOS_Charg==1)
+	else if(batt[battID[0]-1].MOS_Charg==1||batt[battID[0]-1].B_Status==2)
 	{
 		(*(u16 *)&pdisDisPlayData[18])=1;	//MOS³ä×´Ì¬
 	}
