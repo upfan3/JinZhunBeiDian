@@ -478,6 +478,7 @@ void DownElectronicCtrl(void)//下电逻辑
 
 extern h52c0 gh52c0;
 u8 cutFlag =1;
+u16 maxStDownV = 0;
 void battCut(u8 addr)
 {
     u8 index = addr - 1;
@@ -513,6 +514,20 @@ void battCut(u8 addr)
 		{
 			cutFlag = 1;
 		}
+		
+	for(u8 branchCount = 0; branchCount < TOTAL_USER; branchCount++ )
+	{
+		if(gSwitchPara[ branchCount].st_downV > maxStDownV)
+		{
+			u16 v = gSwitchPara[branchCount].st_downV;
+			if(v==0xFFFF)
+				continue;
+			if(v >= 4200 && v <= 5500 && v > maxStDownV)
+					maxStDownV = v;
+			}
+
+	}
+	
 
 	if(dcVolt>Volcut)
 	{
@@ -525,21 +540,26 @@ void battCut(u8 addr)
 				pgh52c0->clrdo(2);
 				contactorOpen = 0;
 			}
-
-				if(dcVolt>=recoverVol)
-				{
-					setBattMosAndRequest(&setChargeMospara, MOS_ON);
-				}
-				else
-				{
-					setBattMosAndRequest(&setChargeMospara, MOS_OFF);
-				}
-
+			
+		if(battTime >= 20)//延时3秒避免分流器上有残余电流数据
+		{
 			if(totalBattI<0)
 			{
-				setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
+ 				setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
 
 			}
+		}
+
+			if(dcVolt>=recoverVol)
+			{
+				setBattMosAndRequest(&setChargeMospara, MOS_ON);
+			}
+			else
+			{
+				setBattMosAndRequest(&setChargeMospara, MOS_OFF);
+			}
+
+
 
 		}
 		else
@@ -554,12 +574,12 @@ void battCut(u8 addr)
 				contactorOpen = 0;
 				setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
 			}
-//			else//只有在切换到电池供电的时候打开放电
-//			{
-//				pgh52c0->setdo(2); 
-//				contactorOpen = 1;
-//				setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
-//			}
+			else//只有在切换到电池供电的时候打开放电
+			{
+				pgh52c0->setdo(2); 
+				contactorOpen = 1;
+				setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+			}
 
 
 		}

@@ -4081,7 +4081,7 @@ void GetBattData(Screen *pCurrentScreen)
 		*(u32 *)&pdisDisPlayData[6]	=	*((u32 *)&gBattPara[pdisDisPlayData[0]-1].battEnergy);
 }
 
-
+extern u16 maxStDownV;
 void SetBattCut(Screen *pCurrentScreen)
 {
 		if((pCurrentScreen->m_pItem[pCurrentScreen->m_head+pCurrentScreen->m_coursItem]).st_plink==&pdisDisPlayData[0])
@@ -4091,11 +4091,18 @@ void SetBattCut(Screen *pCurrentScreen)
 				{
 					Volcut=(*(u16 *)&pdisDisPlayData[0]);
 					
+
+					
 					if(recoverVol < Volcut)
 					{
 						recoverVol = Volcut;
 						pgh52c0->savePara(&recoverVol);
 					}
+					if(Volcut < maxStDownV)
+					{
+						Volcut = maxStDownV;
+					}
+					
 
 					pgh52c0->savePara(&Volcut);
 					genterflag=0;
