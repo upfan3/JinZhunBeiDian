@@ -25,7 +25,7 @@
 #define BATTCOMM_EOI 0x0D
 #define BATTCOMM_VER 0x20
 #define BATT_MAX_NUM LI_BATTERY_NUM
-#define BATTERY_START_ADDR 1
+#define BATTERY_START_ADDR 0
 #define SINGLE_HEX_FRAME_LENGTH 250   //原来64
 
 u8 BarreryCmd[9][3]={
@@ -1051,7 +1051,7 @@ void BattCmdPollingCommon(bool parseDoneFlag)
 			setData[1] = setChargeMospara;
 			battMosUrgentStep = 0;
 			battMosUrgentAddr++;
-			if(battMosUrgentAddr > BATT_MAX_NUM)
+			if(battMosUrgentAddr >= BATT_MAX_NUM)
 			{
 				battMosUrgentAddr = BATTERY_START_ADDR;
 				battMosUrgentFlag = 0;
@@ -1195,7 +1195,7 @@ void parseBatteryData(u8 address, u8* hexFrame, u16 hexDataLength,u8 rtn)
 	u8 vCellNum = 0, tmpNum = 0;
 	static u8 recvBattNum = 0,firstIn = 1;
 	
-	batt[address - 1].Nexttime = BATT_ONLINE_DELAT;//超时计数重置
+	batt[address].Nexttime = BATT_ONLINE_DELAT;//超时计数重置
 	
 	if(cycleFrameNumber == 0x4A42)
 	{
@@ -1204,8 +1204,8 @@ void parseBatteryData(u8 address, u8* hexFrame, u16 hexDataLength,u8 rtn)
 		
 		TelemetryDataStruct* telemetryData = (TelemetryDataStruct*)hexFrame;
 		
-		batt[address - 1].Cell_Num = telemetryData->cellCount;
-		batt[address - 1].remainCap = swapTwoBytes(telemetryData->batteryRemainingCapacity);
+		batt[address].Cell_Num = telemetryData->cellCount;
+		batt[address].remainCap = swapTwoBytes(telemetryData->batteryRemainingCapacity);
 		
 		u16 cellVMax = 0,cellVMin = 0;
 		
@@ -1213,7 +1213,7 @@ void parseBatteryData(u8 address, u8* hexFrame, u16 hexDataLength,u8 rtn)
 		{
 			u16 cellVolValue = swapTwoBytes(telemetryData->cellVoltage[i]);
 			
-			batt[address - 1].CellV[i] = cellVolValue;
+			batt[address].CellV[i] = cellVolValue;
 			
 			if(cellVMax == 0)
 				cellVMax = cellVolValue;
@@ -1227,8 +1227,8 @@ void parseBatteryData(u8 address, u8* hexFrame, u16 hexDataLength,u8 rtn)
 				cellVMin = cellVolValue;
 		}
 		
-		batt[address - 1].CellVMax = cellVMax;
-		batt[address - 1].CellVMin = cellVMin;
+		batt[address].CellVMax = cellVMax;
+		batt[address].CellVMin = cellVMin;
 		
 		
 		u16 cellTempMax = 0, cellTempMin = 0;
@@ -1237,7 +1237,7 @@ void parseBatteryData(u8 address, u8* hexFrame, u16 hexDataLength,u8 rtn)
 		{
 			s16 rawTemp = (s16)swapTwoBytes(telemetryData->coreTemp[j]);
 			s16 cellTmpValue = rawTemp - 2731;//协议偏差值
-			batt[address - 1].CellTemp[j] = cellTmpValue;
+			batt[address].CellTemp[j] = cellTmpValue;
 			
 			if(j == 0)
 			{
@@ -1252,17 +1252,17 @@ void parseBatteryData(u8 address, u8* hexFrame, u16 hexDataLength,u8 rtn)
 			
 		}
 		
-		batt[address - 1].CellTempMax = cellTempMax;
-		batt[address - 1].CellTempMin = cellTempMin;
+		batt[address].CellTempMax = cellTempMax;
+		batt[address].CellTempMin = cellTempMin;
 		
-		batt[address - 1].Ibus = swapTwoBytes(telemetryData->batteryCurrent);
-		batt[address - 1].Vbat = swapTwoBytes(telemetryData->batteryTotalVoltage);
+		batt[address].Ibus = swapTwoBytes(telemetryData->batteryCurrent);
+		batt[address].Vbat = swapTwoBytes(telemetryData->batteryTotalVoltage);
 		
-		batt[address - 1].B_capacity = swapTwoBytes(telemetryData->batteryTotalCapacity);
-		batt[address - 1].B_SOC = swapTwoBytes(telemetryData->soc) * 100;
-		batt[address - 1].B_SOH = swapTwoBytes(telemetryData->soh) * 100;
+		batt[address].B_capacity = swapTwoBytes(telemetryData->batteryTotalCapacity);
+		batt[address].B_SOC = swapTwoBytes(telemetryData->soc) * 100;
+		batt[address].B_SOH = swapTwoBytes(telemetryData->soh) * 100;
 		
-		batt[address - 1].batteryCycleCount = swapTwoBytes(telemetryData->batteryCycleCount);
+		batt[address].batteryCycleCount = swapTwoBytes(telemetryData->batteryCycleCount);
 		
 		updateRemainCap();
 		
@@ -1392,37 +1392,37 @@ if(((volEventCode >> 6) & 0x01) == 1)
 		
 		if(((fetEventCode >> 1) & 0x01) == 1)
 		{
-			batt[address - 1].MOS_Charg = 1;
+			batt[address].MOS_Charg = 1;
 		}
 		else
 		{
-			batt[address - 1].MOS_Charg = 0x55;
+			batt[address].MOS_Charg = 0x55;
 		}
 		
 		if((fetEventCode & 0x01) == 1)
 		{
-			batt[address - 1].MOS_DisCharg = 1;
+			batt[address].MOS_DisCharg = 1;
 		}
 		else
 		{
-			batt[address - 1].MOS_DisCharg = 0x55;
+			batt[address].MOS_DisCharg = 0x55;
 		}
 		
 		u8 sysStatusCode = hexFrame[index + 6];
 		
 		//待机
 		if((sysStatusCode & 0x01) == 0 && ((sysStatusCode & 0x02) == 0))
-			batt[address - 1].B_Status = 8;
+			batt[address].B_Status = 8;
 		
 		//直通放电
 		if((sysStatusCode & 0x01) != 0 && ((sysStatusCode & 0x02) == 0))
-			batt[address - 1].B_Status = 3;
+			batt[address].B_Status = 3;
 		
 		//直通充电
 		if((sysStatusCode & 0x01) == 0 && ((sysStatusCode & 0x02) != 0))
-			batt[address - 1].B_Status = 2;
+			batt[address].B_Status = 2;
 		
-			batt[address - 1].BattWarning = battWarn;
+			batt[address].BattWarning = battWarn;
 
 			{
 				bool anyMosBroken = false;
@@ -1464,10 +1464,10 @@ if(((volEventCode >> 6) & 0x01) == 1)
 		u8 index = 1 + 2*7 + 1 + 2*12 + 2*27 + 2*13;
 		u16 chargeClrValue = hexFrame[index] << 8;
 		chargeClrValue |= hexFrame[index + 1];
-		batt[address - 1].Set_Batt_ChargA = chargeClrValue / 10;
+		batt[address].Set_Batt_ChargA = chargeClrValue / 10;
 	}
 	
-	batt[address - 1].Set_BattV = gsetbatt.Set_BattV;
+	batt[address].Set_BattV = gsetbatt.Set_BattV;
 }
 
 void *DuleWithDataBatteryCommon(u8 *recData,u16 *dataLength)
@@ -1489,7 +1489,7 @@ void *DuleWithDataBatteryCommon(u8 *recData,u16 *dataLength)
     // 校验版本、地址和RTN
     if (version != BATTCOMM_VER || 
         address < BATTERY_START_ADDR || 
-        address > BATT_MAX_NUM ||
+        address >= BATT_MAX_NUM ||
         rtn != 0) {
         return NULL;
     }

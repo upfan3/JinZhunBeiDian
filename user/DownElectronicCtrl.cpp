@@ -481,7 +481,7 @@ u8 cutFlag =1;
 u16 maxStDownV = 0;
 void battCut(u8 addr)
 {
-    u8 index = addr - 1;
+    u8 index = addr;
     u16 dcVolt = *((u16 *)&gpSysData[DCVOLTAGE]);
 
     // ===== 启动：上电发送 MOS ON =====
@@ -664,7 +664,7 @@ void battCutCmd(u8 num)
     for(u8 i = 0; i < num; i++)
     {
 
-            battCut(i + 1);
+            battCut(i);
 
     }
 }
