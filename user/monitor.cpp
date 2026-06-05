@@ -21,7 +21,7 @@ Monitor gMonitor;
 Monitor *pMonitor=&gMonitor;
 
 extern u8 gsynflag;
-extern u8 pronlineNum ,onlineNum ;
+
 
 
 

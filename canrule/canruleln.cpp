@@ -15,7 +15,6 @@ extern u16 gsafedisV;
 extern u8 gmoduleInputLowV;
 extern u8 genableTP;
 extern u8 gmoduleSN[17];
-extern u8 pronlineNum ;
 extern u16 gOcrdiffV;  //¹â·üµçÑ¹²î
 
 //extern u8 startCmdTP;

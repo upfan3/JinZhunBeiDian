@@ -1034,7 +1034,7 @@ u8 setMenu(Item **ppItem)
 				 {
 					  pdisDisPlayData[i] =i+1;
 				    SetScreenItem(NULL,             (u8 *)"单体温度    %D",  &pdisDisPlayData[i],NULL,NONE_DO);
-            SetScreenItem(NULL,             (u8 *)"%d℃",  (u8 *)&batt[battID[0]-1].CellTemp[i],NULL,SCREEN_TWO_BYTE);
+            SetScreenItem(NULL,             (u8 *)"%d℃",  (u8 *)&batt[battMap[battID[0]-1]].CellTemp[i],NULL,SCREEN_TWO_BYTE);
 				 }
 				 
          	SetScreenItem(NULL);
@@ -1058,12 +1058,12 @@ u8 setMenu(Item **ppItem)
 			 {
 			    
          
-				 SetScreenItem(pBattCellVMenu,   (u8 *)"单体电压 %D个",   (u8 *)&batt[battID[0]-1].Cell_Num,NULL,NONE_DO);
-				 for(u8 i=0 ;i<batt[battID[0]-1].Cell_Num;i++)
+				 SetScreenItem(pBattCellVMenu,   (u8 *)"单体电压 %D个",   (u8 *)&batt[battMap[battID[0]-1]].Cell_Num,NULL,NONE_DO);
+				 for(u8 i=0 ;i<batt[battMap[battID[0]-1]].Cell_Num;i++)
 				 {
 					  pdisDisPlayData[i] =i+1;
 				    SetScreenItem(NULL,             (u8 *)"单体电压    %D",  &pdisDisPlayData[i],NULL,NONE_DO);
-            SetScreenItem(NULL,             (u8 *)"%F.3V",  (u8 *)&batt[battID[0]-1].CellV[i],NULL,SCREEN_TWO_BYTE);
+            SetScreenItem(NULL,             (u8 *)"%F.3V",  (u8 *)&batt[battMap[battID[0]-1]].CellV[i],NULL,SCREEN_TWO_BYTE);
 				 }
 				 
          	SetScreenItem(NULL);
@@ -2090,11 +2090,11 @@ u8 setMenu(Item **ppItem)
 			{
 				
 				
-				(*(u16 *)&pdisDisPlayData[0])=batt[0].Set_BattV;
-				(*(u16 *)&pdisDisPlayData[2])=batt[0].Set_Batt_ChargA;
-				(*(u16 *)&pdisDisPlayData[4])=batt[0].MOS_Charg;
-				(*(u16 *)&pdisDisPlayData[6])=batt[0].MOS_DisCharg;
-				 pdisDisPlayData[8]  = batt[0].WorkMode-1;
+				(*(u16 *)&pdisDisPlayData[0])=batt[battMap[battID[0]-1]].Set_BattV;
+				(*(u16 *)&pdisDisPlayData[2])=batt[battMap[battID[0]-1]].Set_Batt_ChargA;
+				(*(u16 *)&pdisDisPlayData[4])=batt[battMap[battID[0]-1]].MOS_Charg;
+				(*(u16 *)&pdisDisPlayData[6])=batt[battMap[battID[0]-1]].MOS_DisCharg;
+				 pdisDisPlayData[8]  = batt[battMap[battID[0]-1]].WorkMode-1;
 
 
 				 if(gsetbatt.WORK_MODE == 0x0101)

@@ -72,6 +72,8 @@ void TIM2_Init(void)//1ms÷–∂œ“ª¥Œ
 u16 gtimeCount1ms=0;
 u32 gtimeCount1s=0;
 u8 battTime=0;
+u8 battDisOffTime=0;
+u8 battcurTime = 0;
 u8 dctime  =0;
 
 #ifdef __cplusplus
@@ -98,6 +100,8 @@ void TIMER1_IRQHandler(void)
 					 {
 						 battTime++;
 						 dctime++;
+						 battDisOffTime++;
+						 battcurTime++;
 						 gtimeCount1ms=0;
 						 Swtmr1_Callback(NULL);
 						 gtimeCount1s++;

@@ -29,7 +29,8 @@ u8 startupBattCheckDone = 0;
 
 u32 startEnergy[2]={0,0};
 extern u8 battTime;
-
+extern u8 battDisOffTime;
+extern u8 battcurTime;
 void DownElectronicOnTick(void) //下电延时计数，每秒调用1次
 {
 	
@@ -481,7 +482,7 @@ u8 cutFlag =1;
 u16 maxStDownV = 0;
 void battCut(u8 addr)
 {
-    u8 index = addr;
+    u8 index = addr - 1;
     u16 dcVolt = *((u16 *)&gpSysData[DCVOLTAGE]);
 
     // ===== 启动：上电发送 MOS ON =====
@@ -528,27 +529,28 @@ void battCut(u8 addr)
 
 	}
 	
-
 	if(dcVolt>Volcut)
 	{
 
 		if(gh52c0.m_result[2] > 10)
 		{
+				battcurTime = 0;
 			if(battTime >= 3)//延时3秒避免分流器上有残余电流数据
 			{
 				powerBreak = 0;
 				pgh52c0->clrdo(2);
 				contactorOpen = 0;
 			}
-			
-		if(battTime >= 20)//延时3秒避免分流器上有残余电流数据
-		{
-			if(totalBattI<0)
+				
+			if(battDisOffTime >= 20)//延时3秒避免分流器上有残余电流数据
 			{
- 				setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
+				if(totalBattI<0)
+				{
+					setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
+					 battDisOffTime = 0;
 
+				}
 			}
-		}
 
 			if(dcVolt>=recoverVol)
 			{
@@ -564,69 +566,33 @@ void battCut(u8 addr)
 		}
 		else
 		{
-//			openOnOff = 50;
-
-			battTime = 0;
-			powerBreak = 1;
-			if(contactorOpen == 0)//需要电源电压>49.4时只由电源供电  电池关闭放电 需要关闭接触器
+			if(battcurTime>=2)
 			{
-				pgh52c0->clrdo(2); 	
-				contactorOpen = 0;
-				setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
+				if(gh52c0.m_result[2] <= 10)
+				{
+					battTime = 0;
+					battDisOffTime = 0;
+					powerBreak = 1;
+					pgh52c0->setdo(2); 
+					setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+				}
 			}
-			else//只有在切换到电池供电的时候打开放电
-			{
-				pgh52c0->setdo(2); 
-				contactorOpen = 1;
-				setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
-			}
-
+			
 
 		}
 	}
 	else
 	{
-//		openOnOff = 50;
-//		cutFlag =0;
-		battTime = 0;
-		powerBreak = 1;
-		pgh52c0->setdo(2);
-		contactorOpen = 1;
-		setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+
+				battcurTime = 0;
+				battTime = 0;
+			 battDisOffTime = 0;
+				powerBreak = 1;
+				pgh52c0->setdo(2);
+				contactorOpen = 1;
+				setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+
 	}
-
-    // // ===== 有充电电流 =====
-    // if (gh52c0.m_result[2] > 10)
-    // {
-	// 				pgh52c0->clrdo(2);
-    //     if (dcVolt >= recoverVol)
-    //     {
-    //         setBattMosAndRequest(&setChargeMospara, MOS_ON);
-
-    //         contactorOpen = 0;
-    //         powerBreak = 0;
-    //     }
-				
-	// 			if(battTime>15)
-	// 			{
-	// 					battTime =0;
-	// 					if (dcVolt < recoverVol)
-    //         setBattMosAndRequest(&setChargeMospara, MOS_OFF);
-	// 			}
-
-
-    // }
-    // // ===== 无充电电流 =====
-    // else
-    // {
-
-	// 					pgh52c0->setdo(2);
-    //         setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
-    //         contactorOpen = 1;
-    //         powerBreak = 1;
-        
-    // }
-
 
     // ===== 状态标志 =====
     if (totalBattI < 0)

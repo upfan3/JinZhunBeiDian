@@ -3800,51 +3800,51 @@ void SetCalibrationMenu2(Screen *pCurrentScreen)
 }
 void Update_BattData(Screen *pCurrentScreen)
 {
-	if(battID[0]>LI_BATTERY_NUM||battID[0]==0)
+	if(battID[0]>battID[1]||battID[0]==0)
 	{
 		battID[0]=1;
 	}
 	
-	if(batt[battID[0]-1].MOS_Charg==0x55&&batt[battID[0]-1].B_Status!=2)
+	if(batt[battMap[battID[0]-1]].MOS_Charg==0x55&&batt[battMap[battID[0]-1]].B_Status!=2)
 	{
 			(*(u16 *)&pdisDisPlayData[18])=0;	//MOS充状态
 	}
-	else if(batt[battID[0]-1].MOS_Charg==1||batt[battID[0]-1].B_Status==2)
+	else if(batt[battMap[battID[0]-1]].MOS_Charg==1||batt[battMap[battID[0]-1]].B_Status==2)
 	{
 		(*(u16 *)&pdisDisPlayData[18])=1;	//MOS充状态
 	}
 	
-	if(batt[battID[0]-1].MOS_DisCharg==0x55)
+	if(batt[battMap[battID[0]-1]].MOS_DisCharg==0x55)
 	{
 			(*(u16 *)&pdisDisPlayData[20])=0;	//MOS充状态
 	}
-	else if(batt[battID[0]-1].MOS_DisCharg==1)
+	else if(batt[battMap[battID[0]-1]].MOS_DisCharg==1)
 	{
 		(*(u16 *)&pdisDisPlayData[20])=1;	//MOS充状态
 	}
 	
 
-    pdisDisPlayData[26]=batt[battID[0]-1].B_Status;
-    if(batt[battID[0]-1].B_Status>14) pdisDisPlayData[26]=15;
+    pdisDisPlayData[26]=batt[battMap[battID[0]-1]].B_Status;
+    if(batt[battMap[battID[0]-1]].B_Status>14) pdisDisPlayData[26]=15;
 		
 
 	
 	//锂电信息更新
-	(*(u16 *)&pdisDisPlayData[0])=batt[battID[0]-1].Vbus;		//总线电压
-	(*(u16 *)&pdisDisPlayData[2])=batt[battID[0]-1].Vbat;		//电池电压
-	(*(u16 *)&pdisDisPlayData[4])=batt[battID[0]-1].Ibus;		//充放电流
-	(*(u16 *)&pdisDisPlayData[6])=batt[battID[0]-1].B_Status;	//充放状态
-	(*(u16 *)&pdisDisPlayData[8])=batt[battID[0]-1].CellTempMax;		//电池温度 
-	(*(u16 *)&pdisDisPlayData[10])=batt[battID[0]-1].Cell_Num;	//电池芯数
-	(*(u16 *)&pdisDisPlayData[12])=batt[battID[0]-1].B_SOC;		//SOC
-	(*(u16 *)&pdisDisPlayData[14])=batt[battID[0]-1].B_SOH;		//SOH
-	(*(u16 *)&pdisDisPlayData[16])=batt[battID[0]-1].B_capacity;	//额定容量
-	(*(u16 *)&pdisDisPlayData[22])=batt[battID[0]-1].Set_BattA;//放电电流
-	(*(u16 *)&pdisDisPlayData[24])=batt[battID[0]-1].Last_Time;//剩余时间
-	(*(u16 *)&pdisDisPlayData[28])=batt[battID[0]-1].CellVMin;//最小单体电压
-	(*(u16 *)&pdisDisPlayData[30])=batt[battID[0]-1].CellVMax;//最大单体电压
-	(*(u16 *)&pdisDisPlayData[32])=batt[battID[0]-1].Ibat;		//充放电流
-	(*(u16 *)&pdisDisPlayData[34])=	batt[battID[0]-1].batteryCycleCount;//电池循环次数
+	(*(u16 *)&pdisDisPlayData[0])=batt[battMap[battID[0]-1]].Vbus;		//总线电压
+	(*(u16 *)&pdisDisPlayData[2])=batt[battMap[battID[0]-1]].Vbat;		//电池电压
+	(*(u16 *)&pdisDisPlayData[4])=batt[battMap[battID[0]-1]].Ibus;		//充放电流
+	(*(u16 *)&pdisDisPlayData[6])=batt[battMap[battID[0]-1]].B_Status;	//充放状态
+	(*(u16 *)&pdisDisPlayData[8])=batt[battMap[battID[0]-1]].CellTempMax;		//电池温度 
+	(*(u16 *)&pdisDisPlayData[10])=batt[battMap[battID[0]-1]].Cell_Num;	//电池芯数
+	(*(u16 *)&pdisDisPlayData[12])=batt[battMap[battID[0]-1]].B_SOC;		//SOC
+	(*(u16 *)&pdisDisPlayData[14])=batt[battMap[battID[0]-1]].B_SOH;		//SOH
+	(*(u16 *)&pdisDisPlayData[16])=batt[battMap[battID[0]-1]].B_capacity;	//额定容量
+	(*(u16 *)&pdisDisPlayData[22])=batt[battMap[battID[0]-1]].Set_BattA;//放电电流
+	(*(u16 *)&pdisDisPlayData[24])=batt[battMap[battID[0]-1]].Last_Time;//剩余时间
+	(*(u16 *)&pdisDisPlayData[28])=batt[battMap[battID[0]-1]].CellVMin;//最小单体电压
+	(*(u16 *)&pdisDisPlayData[30])=batt[battMap[battID[0]-1]].CellVMax;//最大单体电压
+	(*(u16 *)&pdisDisPlayData[32])=batt[battMap[battID[0]-1]].Ibat;		//充放电流
+	(*(u16 *)&pdisDisPlayData[34])=	batt[battMap[battID[0]-1]].batteryCycleCount;//电池循环次数
 
 	
 }
@@ -3853,7 +3853,7 @@ void Update_BattData(Screen *pCurrentScreen)
 void SetBrainBatt(Screen *pCurrentScreen)
 {
 
-	if(battID[0]>LI_BATTERY_NUM||battID[0]==0)
+	if(battID[0]>battID[1]||battID[0]==0)
 	{
 		battID[0]=1;
 	}
@@ -3975,11 +3975,11 @@ void SetBrainBatt(Screen *pCurrentScreen)
 				genterflag=0;
 
 										 
-				(*(u16 *)&pdisDisPlayData[0])=batt[battID[0]-1].Set_BattV;
-				(*(u16 *)&pdisDisPlayData[2])=batt[battID[0]-1].Set_Batt_ChargA;
-				(*(u16 *)&pdisDisPlayData[4])=batt[battID[0]-1].MOS_Charg;
-				(*(u16 *)&pdisDisPlayData[6])=batt[battID[0]-1].MOS_DisCharg;
-				pdisDisPlayData[8] = batt[battID[0]-1].WorkMode-1;
+				(*(u16 *)&pdisDisPlayData[0])=batt[battMap[battID[0]-1]].Set_BattV;
+				(*(u16 *)&pdisDisPlayData[2])=batt[battMap[battID[0]-1]].Set_Batt_ChargA;
+				(*(u16 *)&pdisDisPlayData[4])=batt[battMap[battID[0]-1]].MOS_Charg;
+				(*(u16 *)&pdisDisPlayData[6])=batt[battMap[battID[0]-1]].MOS_DisCharg;
+				pdisDisPlayData[8] = batt[battMap[battID[0]-1]].WorkMode-1;
 				(*(u16 *)&pdisDisPlayData[10])=Volcut;
 				(*(u16 *)&pdisDisPlayData[12])=recoverVol;	 
 			 

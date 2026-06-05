@@ -195,7 +195,9 @@
 
 #define GET_ENERGY_DELAY 60
 
-#define LI_BATTERY_NUM 5
+#define LI_BATTERY_NUM 16
+
+#define BATT_NUM 5
 
 
 #define ENVTEMP_TEMP_HIGH   0x0100 //环境温度高
@@ -1313,6 +1315,9 @@ extern u32 gsetTmpData;
 extern u8 sysPara[72];
 extern u16 *psysPara;
 extern u8 battID[2];
+extern u8 battMap[LI_BATTERY_NUM];
+extern u8 battEverOnline[LI_BATTERY_NUM];
+extern u8 battSeqNum[LI_BATTERY_NUM];
 
 
 extern u16 tempV;
@@ -1355,4 +1360,6 @@ extern u8 powerBreak;
 extern u16 maxBattVol;
 extern u16 minBattVol;
 
+extern u8 pronlineNum;
+extern u8  onlineNum ;
 #endif

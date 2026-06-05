@@ -111,35 +111,35 @@ AirInterfaceData g_AirInterfaceData[8] = {{350,550},{350,550},{350,550},{350,550
 u16 Volcut=4840;
 u16 recoverVol= 4940;												 
 																					
-u16 disChargeCount1 = 0;
-u16 disChargeCount2 = 0;
-u16 disChargeCount3 = 0;
-u16 disChargeCount4 = 0;
-u16 disChargeCount5 = 0;
+//u16 disChargeCount1 = 0;
+//u16 disChargeCount2 = 0;
+//u16 disChargeCount3 = 0;
+//u16 disChargeCount4 = 0;
+//u16 disChargeCount5 = 0;
 
-u16 chargeCount1 = 0;
-u16 chargeCount2 = 0;
-u16 chargeCount3 = 0;
-u16 chargeCount4 = 0;
-u16 chargeCount5 = 0;
+//u16 chargeCount1 = 0;
+//u16 chargeCount2 = 0;
+//u16 chargeCount3 = 0;
+//u16 chargeCount4 = 0;
+//u16 chargeCount5 = 0;
 
 
-u16 *disChargeCount[LI_BATTERY_NUM] = {
-    &disChargeCount1,
-    &disChargeCount2,
-    &disChargeCount3,
-    &disChargeCount4,
-    &disChargeCount5
-};
+//u16 *disChargeCount[LI_BATTERY_NUM] = {
+//    &disChargeCount1,
+//    &disChargeCount2,
+//    &disChargeCount3,
+//    &disChargeCount4,
+//    &disChargeCount5
+//};
 
-u16 *chargeCount[LI_BATTERY_NUM] = {
-    &chargeCount1,
-    &chargeCount2,
-    &chargeCount3,
-    &chargeCount4,
-    &chargeCount5
-};
-	
+//u16 *chargeCount[LI_BATTERY_NUM] = {
+//    &chargeCount1,
+//    &chargeCount2,
+//    &chargeCount3,
+//    &chargeCount4,
+//    &chargeCount5
+//};
+//	
 
 
 //在此处以上增加双字节参数

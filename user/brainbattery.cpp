@@ -24,7 +24,7 @@
 #define BATTCOMM_SOI 0x7E
 #define BATTCOMM_EOI 0x0D
 #define BATTCOMM_VER 0x20
-#define BATT_MAX_NUM LI_BATTERY_NUM
+#define BATT_MAX_NUM (LI_BATTERY_NUM - 1)
 #define BATTERY_START_ADDR 0
 #define SINGLE_HEX_FRAME_LENGTH 250   //原来64
 
@@ -66,11 +66,15 @@ u8 ErrCode=0;
 u8 Next_flag=0;
 u8 gCmdCode=0;//判断发送的是查询还是设置指令
 u8 set_addr=0;
-u8 onlineNum=5,checkflag=1,pronlineNum=4;
-u8 battID[2]={0,onlineNum};//电池模块数列表   0:第n个电池   1:总锂电模块数
+u8 onlineNum=0,checkflag=1,pronlineNum=0;
+u8 battID[2]={0,0};//
+u8 battMap[LI_BATTERY_NUM];
+u8 battEverOnline[LI_BATTERY_NUM];
+u8 battSeqNum[LI_BATTERY_NUM];//batt_map电池模块数列表   0:第n个电池   1:总锂电模块数
 u8 SetBattCmd=0,SetBattAddr=0, *pBattData;
 u8 recvBattCount[2]={0,0};
 u16 currdiscap = 0;
+u8 battOnlineNum = 0;
 
 u32 totalBattdisCap = 0;
 u32 prtotalBattdisCap = 0;
@@ -272,7 +276,7 @@ void SetBatteryDataIn(u8 _cmd,u8 _addr,u8  *pdat)
 
 void calculateTotalData(void)
 {
-    if(recvBattCount[0] >= onlineNum)
+    if(recvBattCount[0] >= LI_BATTERY_NUM)
     {
         totalBattI = 0;
         totalSOC = 0;
@@ -285,31 +289,32 @@ void calculateTotalData(void)
 
         for(u8 i = 0; i < onlineNum; i++)
         {
-            totalBattI  = totalBattI + batt[i].Ibus / 10;
+            u8 addr = battMap[i];
+            totalBattI  = totalBattI + batt[addr].Ibus / 10;
 
-            totalSOC = totalSOC + ((batt[i].B_SOC * batt[i].B_SOH) / 100) * (batt[i].B_capacity / 100);
+            totalSOC = totalSOC + ((batt[addr].B_SOC * batt[addr].B_SOH) / 100) * (batt[addr].B_capacity / 100);
 
-            totalSOH  = totalSOH + ((batt[i].B_SOH * batt[i].B_capacity) / 10000);
+            totalSOH  = totalSOH + ((batt[addr].B_SOH * batt[addr].B_capacity) / 10000);
 
-            totalBattCap = totalBattCap + batt[i].B_capacity / 100;
+            totalBattCap = totalBattCap + batt[addr].B_capacity / 100;
 
-            if(batt[i].Vbat > 0)
+            if(batt[addr].Vbat > 0)
             {
-                temVolt = temVolt + batt[i].Vbat;
+                temVolt = temVolt + batt[addr].Vbat;
                 vailbatCount++;
 
                 if(firstIn)                      // ← 首次初始化 max/min
                 {
-                    maxBattVol = batt[i].Vbat;
-                    minBattVol = batt[i].Vbat;
+                    maxBattVol = batt[addr].Vbat;
+                    minBattVol = batt[addr].Vbat;
                     firstIn = 0;
                 }
                 else
                 {
-                    if(batt[i].Vbat > maxBattVol)
-                        maxBattVol = batt[i].Vbat;
-                    if(batt[i].Vbat < minBattVol)
-                        minBattVol = batt[i].Vbat;
+                    if(batt[addr].Vbat > maxBattVol)
+                        maxBattVol = batt[addr].Vbat;
+                    if(batt[addr].Vbat < minBattVol)
+                        minBattVol = batt[addr].Vbat;
                 }
             }
         }
@@ -546,7 +551,7 @@ void *DuleWithDataBattery(u8 *pdat,u16 *plen)
           batt[DataID].DisCap = (Battery_buf[0]<<16)|Battery_buf[1];
 				
 				    totalBattdisCap = 0;
-						 for(u8 i=0;i<onlineNum;i++)
+						 for(u8 i=0;i<LI_BATTERY_NUM;i++)
 						 {
 							 totalBattdisCap =  totalBattdisCap + batt[i].DisCap ;//累计所有电池放电电量
 						 }
@@ -591,13 +596,15 @@ void detcetBattData(void)
 void detectBatteryOnline(void)
 {
 	static u8 checkcount=60;
-	    for(u8 i=0;i<onlineNum;i++)
+	u8 onlineCount = 0;
+	    for(u8 i=0;i<LI_BATTERY_NUM;i++)
 			{
 				
 				   if(batt[i].Nexttime>1)
 					 {
 				     batt[i].Nexttime--;  
 						batt[i].BattWarning &= ~BATT_COM_BROKEN;
+						onlineCount++;
 					 }
 
            else if(batt[i].Nexttime == 1)
@@ -612,6 +619,22 @@ void detectBatteryOnline(void)
 					 
 			}
 			
+			onlineNum = onlineCount;
+			battID[1] = onlineNum;
+			pronlineNum = onlineCount;
+			
+			// battMap
+			{
+				u8 idx = 0;
+				for(u8 i=0; i<LI_BATTERY_NUM; i++)
+				{
+					if(batt[i].Nexttime > 0)
+					{
+						battMap[idx++] = i;
+						battEverOnline[i] = 1;
+					}
+				}
+			}
 				
 				
 				if((totalBattdisCap>prtotalBattdisCap)&&(prtotalBattdisCap>0)) //若最新一次放电电量大于前一次放电电量，且前一次放电电量大于0
@@ -658,31 +681,23 @@ void SetBattWarning(void)
 			
 			 static u8 prBattTempHigh[LI_BATTERY_NUM]={0};
 		   static u8 prBattTempLow[LI_BATTERY_NUM]={0};
-			 for(u8 i=0;i<onlineNum;i++)
+			 for(u8 i=0;i<BATT_NUM;i++)
 			{
-				     for(u8 j=0;j<14;j++)  //环境温度，单体电压，总体电压，短路
+				     for(u8 j=0;j<14;j++)
 						{
 							   if((batt[i].prBattWarning & WarnCode[j] ) == 0)
 							{
 							
 								 if((batt[i].BattWarning & WarnCode[j] ) == WarnCode[j])
 								 {
-									 
 									   addAlarm(WarnType[j],i+1,Behavior[j]);
 									   batt[i].prBattWarning|= WarnCode[j] ;
-									 
-									
 								 }
 								 else if((batt[i].BattWarning & WarnCode[j] ) == 0)
 								 {
-								 
 									   minusAlarm(WarnType[j],i+1,Behavior[j]);
 									   batt[i].prBattWarning &= ~(WarnCode[j]);
-									
-								 
 								 }
-								 
-
 							} 
 							else if((batt[i].prBattWarning & WarnCode[j]) == WarnCode[j])
 							{
@@ -690,14 +705,9 @@ void SetBattWarning(void)
 								 {
 									   minusAlarm(WarnType[j],i+1,Behavior[j]);
 									   batt[i].prBattWarning &= ~(WarnCode[j]);
-									 
-									
 								 }
 							}
-
-							
 						}
-						
 						
 							 if(batt[i].Nexttime==0)
 							 {
@@ -716,72 +726,56 @@ void SetBattWarning(void)
 									}
 							 }
 						
-						 //电池温度高
 							if(prBattTempHigh[i] == 0)
 							{
-							
 								 if(
-									   ((batt[i].BattWarning & BATT_DHG_TEMP_HIGH ) == BATT_DHG_TEMP_HIGH) || //电池放电温度高
-							       ((batt[i].BattWarning & BATT_CHG_TEMP_HIGH ) == BATT_CHG_TEMP_HIGH)  //电池充电温度高
+									   ((batt[i].BattWarning & BATT_DHG_TEMP_HIGH ) == BATT_DHG_TEMP_HIGH) ||
+							       ((batt[i].BattWarning & BATT_CHG_TEMP_HIGH ) == BATT_CHG_TEMP_HIGH) 
 							     )
-								 
 								 {
-									 
 									   addAlarm(BATT_TEMP,i+1,HIGH_);
 									   prBattTempHigh[i] = 1;
 										batt[i].prBattWarning|= BATT_TEMP_HIGH;
-									
 								 }
 							} 
 							else if(prBattTempHigh[i] == 1)
 							{
 								  if(
-										     ((batt[i].BattWarning & BATT_DHG_TEMP_HIGH) == 0) &&//环境温度高取消
+										     ((batt[i].BattWarning & BATT_DHG_TEMP_HIGH) == 0) &&
 									       ((batt[i].BattWarning & BATT_CHG_TEMP_HIGH) == 0) 
 								    )
 								 {
 									   minusAlarm(BATT_TEMP,i+1,HIGH_);
 									   prBattTempHigh[i] = 0;
 									 batt[i].prBattWarning &= ~BATT_TEMP_HIGH;
-									 
-									
 								 }
 							}
 							
-							
-							 //电池温度低
 							if(prBattTempLow[i] == 0)
 							{
-							
 								 if(
-									   ((batt[i].BattWarning & BATT_DHG_TEMP_LOW ) == BATT_DHG_TEMP_LOW) || //电池放电温度低
-							       ((batt[i].BattWarning & BATT_CHG_TEMP_LOW ) == BATT_CHG_TEMP_LOW)  //电池充电温度低
+									   ((batt[i].BattWarning & BATT_DHG_TEMP_LOW ) == BATT_DHG_TEMP_LOW) ||
+							       ((batt[i].BattWarning & BATT_CHG_TEMP_LOW ) == BATT_CHG_TEMP_LOW) 
 							     )
-								 
 								 {
-									 
 									   addAlarm(BATT_TEMP,i+1,LOW_);
 									   prBattTempLow[i] = 1;
 									 batt[i].prBattWarning|= BATT_TEMP_LOW;
-									
 								 }
 							} 
 							else if(prBattTempLow[i] == 1)
 							{
 								  if(
-										     ((batt[i].BattWarning & BATT_DHG_TEMP_LOW) == 0) &&//电池充放电温度低取消
+										     ((batt[i].BattWarning & BATT_DHG_TEMP_LOW) == 0) &&
 									       ((batt[i].BattWarning & BATT_CHG_TEMP_LOW) == 0) 
 								    )
 								 {
 									   minusAlarm(BATT_TEMP,i+1,LOW_);
 									   prBattTempLow[i] = 0;
 											batt[i].prBattWarning &= ~BATT_TEMP_LOW;
-									
 								 }
 							}
 			}
-		
-		
 }
 
 
@@ -1152,7 +1146,7 @@ void updateRemainCap()
 	u32 sum = 0;
 	u16 loadCurr = *(u16 *)&gpSysData[USER_CURR]; // 单位 0.1A
 	
-	for(u8 i = 0; i < BATT_MAX_NUM; i++)
+	for(u8 i = 0; i < LI_BATTERY_NUM; i++)
 	{
 		sum += batt[i].remainCap;
 	}
@@ -1428,7 +1422,7 @@ if(((volEventCode >> 6) & 0x01) == 1)
 				bool anyMosBroken = false;
 				for (u8 i = 0; i < onlineNum; i++)
 				{
-					if ((batt[i].BattWarning & (BATT_CHG_MOS_BROKEN | BATT_DHG_MOS_BROKEN)) != 0)
+					if ((batt[battMap[i]].BattWarning & (BATT_CHG_MOS_BROKEN | BATT_DHG_MOS_BROKEN)) != 0)
 					{
 						anyMosBroken = true;
 						break;
@@ -1489,7 +1483,7 @@ void *DuleWithDataBatteryCommon(u8 *recData,u16 *dataLength)
     // 校验版本、地址和RTN
     if (version != BATTCOMM_VER || 
         address < BATTERY_START_ADDR || 
-        address >= BATT_MAX_NUM ||
+        address > BATT_MAX_NUM ||
         rtn != 0) {
         return NULL;
     }
