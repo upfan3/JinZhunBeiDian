@@ -346,17 +346,17 @@ void h52c0:: ad_calibration(u8 ch)
 	 if(ch==0)//电池电流1
 	{ 
 
-		m_result[0] = ((u32)( 3300 * Yout[0] )) >> 12;
+//		m_result[0] = ((u32)( 3300 * Yout[0] )) >> 12;
 
 
-		s32 tmpresult;
-//		tmpresult =m_result[0] *5- gxl[0];
-//		//tmpresult = tmpresult * 2.5*range[2];
-//		tmpresult = tmpresult * 2.5*gxh[0];
-		 tmpresult =m_result[0] *5- psysPara[BATT1_ZERO];
-		 tmpresult = tmpresult * 2.5*psysPara[BATT1_RANGE];
-		
-		m_result[ch]=tmpresult/10;
+//		s32 tmpresult;
+////		tmpresult =m_result[0] *5- gxl[0];
+////		//tmpresult = tmpresult * 2.5*range[2];
+////		tmpresult = tmpresult * 2.5*gxh[0];
+//		 tmpresult =m_result[0] *5- psysPara[BATT1_ZERO];
+//		 tmpresult = tmpresult * 2.5*psysPara[BATT1_RANGE];
+//		
+//		m_result[ch]=tmpresult/10;
 		
   }
 	else if(ch==1)//电池电流2
@@ -1026,8 +1026,8 @@ void h52c0::InitPara(void)
 								  gSwitchPara[i].startTime1=0;
 								  gSwitchPara[i].stopTime0=0;
 								  gSwitchPara[i].stopTime1=0;
-								  gSwitchPara[i].st_downV=4400;
-								  gSwitchPara[i].st_recoverV=4700;
+								  gSwitchPara[i].st_downV=4320;
+								  gSwitchPara[i].st_recoverV=5000;
 								  gSwitchPara[i].st_downT=180;
 								  gSwitchPara[i].st_downMode=1;
 								  gSwitchPara[i].st_downEnery=0;

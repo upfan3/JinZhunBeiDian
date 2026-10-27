@@ -109,7 +109,7 @@ AirInterfaceData g_AirInterfaceData[8] = {{350,550},{350,550},{350,550},{350,550
 																					{350,550},{350,550},{350,550},{350,550},
 																					};								 
 u16 Volcut=4840;
-u16 recoverVol= 4940;												 
+u16 recoverVol= 5100;												 
 																					
 //u16 disChargeCount1 = 0;
 //u16 disChargeCount2 = 0;

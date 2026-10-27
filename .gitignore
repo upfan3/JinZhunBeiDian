@@ -59,3 +59,9 @@ lib.rar
 *.xlsx
 *.zip
 .claude/
+
+# --- debug / build / flash logs (not tracked) ---
+*.log
+
+# --- personal docs at repo root (not tracked) ---
+/*.md

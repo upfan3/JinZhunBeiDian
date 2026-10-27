@@ -2,6 +2,7 @@
 #define ONLINE_COUNT_MAX 50
 #define DELAY_CHECK_MAX 60
 
+
 SwitchData gSwitchData[TOTAL_USER];
 u8 stopPowrSupply=0;
 u8 setFlag[TOTAL_USER];
@@ -1013,6 +1014,8 @@ void AirOnTick(void)
 								 if((gSwitchData[i].st_stopSupplyCount>0)&&((gSwitchPara[i].st_downMode&0x0F)!=3)&&(setFlag[i]==1))
 									gSwitchData[i].st_stopSupplyCount--;
 						}
+					
+
 						
 						
 						if(gSwitchData[i].alarmDelay>2)
@@ -1110,7 +1113,7 @@ void DownElectricty(void)
 							if((*((s16 *)&gpSysData[DCVOLTAGE]) < gSwitchPara[i].st_downV) ||
 									((vagBatVolt < gSwitchPara[i].st_downV) && (totalBattI < 0)))
 							{
-									if(gSwitchData[i].st_statusflag.bit_ready == 0)
+									if((gSwitchData[i].st_statusflag.bit_ready == 0)||(gSwitchData[i].st_stopSupplyCount > 20))
 									{
 											gSwitchData[i].st_stopSupplyCount = 20;
 											gSwitchData[i].st_statusflag.bit_ready = 1;
@@ -1126,7 +1129,20 @@ void DownElectricty(void)
 
 				 else if((gSwitchPara[i].st_downMode&0x0F)==2)//时间下电
 				 {
-					       if(powerBreak==1)// 市电中断，需要时间下电
+					 
+									if(*((s16 *)&gpSysData[DCVOLTAGE]) <  gSwitchPara[i].st_downV)
+									{
+										//电压低于下电电压：不受时间计时影响，按20秒倒计时下电
+										if((gSwitchData[i].st_statusflag.bit_ready==0)||
+										   (gSwitchData[i].st_stopSupplyCount>20))
+										{
+												gSwitchData[i].st_stopSupplyCount = 20;
+												gSwitchData[i].st_statusflag.bit_ready = 1;
+												setFlag[i] = 1;
+										}
+									}
+									
+					       else if(powerBreak==1)// 市电中断，需要时间下电
 								 {
 									 if( gSwitchData[i].st_statusflag.bit_ready==0)
 									 {
@@ -1136,7 +1152,11 @@ void DownElectricty(void)
 									 }
  
 								 }
-								 else
+
+
+								 
+								 
+								 if((powerBreak==0)&&*((s16 *)&gpSysData[DCVOLTAGE]) > gSwitchPara[i].st_recoverV)
 								 {
 									   gSwitchData[i].st_statusflag.bit_ready=0;
 								 }
@@ -1145,13 +1165,24 @@ void DownElectricty(void)
 			   else if((gSwitchPara[i].st_downMode&0x0F)==3)//电量下电
 				 {
 					 
-					   if(powerBreak==1)
+												 
+					 
+					   if(*((s16 *)&gpSysData[DCVOLTAGE]) <  gSwitchPara[i].st_downV)
+							{
+								if(gSwitchData[i].st_statusflag.bit_ready == 0)
+								{
+										gSwitchData[i].st_stopSupplyCount = 0;//没有延时防抖可能有问题
+										gSwitchData[i].st_statusflag.bit_ready = 1;
+										setFlag[i] = 1;
+								}
+							}
+					 else if(powerBreak==1)
 						{
-					      if(gSwitchData[i].st_statusflag.bit_ready==0)
+					      if(gSwitchData[i].st_energyReady==0)
 									 {
 										 
 										    gSwitchData[i].st_BaseEnergy=gDCdistribution.pst_enerqy[i];//gSwitchData[i].st_Energy;//从停电那该起记录起始电能
-										    gSwitchData[i].st_statusflag.bit_ready=1;
+										    gSwitchData[i].st_energyReady=1;
 										    gSwitchData[i].st_stopSupplyCount=200;
 										    setFlag[i]=1;
 									 }
@@ -1179,6 +1210,8 @@ void DownElectricty(void)
 											}
 									}
 						}
+
+
 									 
 //								 if(totalSOC<gSwitchPara[i].st_downEnery)
 //							{
@@ -1188,12 +1221,15 @@ void DownElectricty(void)
 
 //							}
 					 
-
-						else
-						{
-							    gSwitchData[i].st_statusflag.bit_ready=0;
-							    //gSwitchData[i].st_stopSupplyCount=0xff;
-						}
+					 if(powerBreak==0)
+					 {
+							 gSwitchData[i].st_energyReady=0;
+					 }
+					 if((powerBreak==0)&&*((s16 *)&gpSysData[DCVOLTAGE]) > gSwitchPara[i].st_recoverV)
+					 {
+							 gSwitchData[i].st_statusflag.bit_ready=0;
+					 }
+					 
 				 }
 			 
 		    //定时下电		 		 	 
@@ -1208,7 +1244,7 @@ void DownElectricty(void)
 									 		gSwitchData[i].st_statusflag.bit_time0flag=1;//触发下电
 								 }
 								  // 当前时间 ≥ 结束时间：取消下电
-								 if(gSwitchData[i].stopTime0<=currMinTime)
+								 if(gSwitchData[i].stopTime0<=currMinTime )
 								 {
 									    gSwitchData[i].st_statusflag.bit_time0flag=0;
 								 }
@@ -1284,7 +1320,8 @@ void DownElectricty(void)
 				 }
 				else
 				{
-					   gSwitchData[i].st_statusflag.bit_time1flag=0;
+						 gSwitchData[i].st_statusflag.bit_time1flag=0;
+
 				}
 				
 				
@@ -1343,16 +1380,20 @@ void DownElectricty(void)
 				                                              (*((s16 *)&gpSysData[DCVOLTAGE])>gSwitchPara[i].st_recoverV)&&
 				                                              (vagBatVolt>gSwitchPara[i].st_recoverV)&&
 				                                              (gSwitchData[i].st_statusflag.bit_time0flag==0)&&//定时
-				                                              (gSwitchData[i].st_statusflag.bit_time1flag==0)&&//免责
-				                                              (powerBreak==0)
+				                                              (gSwitchData[i].st_statusflag.bit_time1flag==0)  
+																											&&(powerBreak==0)//
+				                                              
 			                                                )||//在非电压，时间，电量下电情况下，定时免责可恢复
 				                                              ((gSwitchData[i].st_statusflag.NC13==0)&&
 				                                                (gSwitchData[i].st_statusflag.bit_time0flag==0)&&//定时
-				                                              (gSwitchData[i].st_statusflag.bit_time1flag==0))//免责
+				                                              (gSwitchData[i].st_statusflag.bit_time1flag==0)&&//免责
+																											(*((s16 *)&gpSysData[DCVOLTAGE])>gSwitchPara[i].st_recoverV)&&(vagBatVolt>gSwitchPara[i].st_recoverV)
+																											)
+																											 
 				 
 				 
 					 )
-				   {
+				   {	
 					 
 					   	
 								 gSwitchData[i].st_statusflag.bit_setBreak=0;//设置合闸

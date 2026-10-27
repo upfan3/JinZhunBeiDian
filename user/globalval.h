@@ -142,7 +142,7 @@
 #define ENERGY_DATE_RECORD_LEN 48
 #define ENERGY_DATE_90_RECORD_LEN 90
 #define DIS_BATT_RECORD_LEN 10
-#define PARA_FLAG 0x4A9A  //0x4A9A//0x3A9A
+#define PARA_FLAG 0x4696  //0x4A9A//0x3A9A
 
 
 #define MAX_HOT_FAN_RECV_LEN 30
@@ -195,7 +195,7 @@
 
 #define GET_ENERGY_DELAY 60
 
-#define LI_BATTERY_NUM 16
+#define LI_BATTERY_NUM 10
 
 #define BATT_NUM 5
 
@@ -825,7 +825,9 @@ typedef struct{
 	
 	
 	u16 st_delayCheckCount;
+	u16  st_energyReady;
 	u16  st_stopSupplyCount;//超时计数
+	
 	
 	u16  st_detectCount;//在线探查延时计数
 	flagbit  st_statusflag;//开关状态位
@@ -1053,6 +1055,7 @@ void SetBatteryflag( CtrlState state);
 void battCutCmd(u8 num);
 bool checkDis(void);
 void detcetBattData(void);
+void DetectACBoard(void);
 
 //任务函数
 void CAN_Task(void * pvParameters); 	//CAN接口任务		

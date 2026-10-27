@@ -7,12 +7,13 @@ u32 gAcStopTime[6]={5,5,5,5,5,5};//,5,5,5};
 u8 ticktimeDelay[12]={20,20,20,25,30,35,30,30,30,35,40,45};//前两个为下电计时，后两个为上电计时
 u8 ticktimeAC[2]={0,0};//,0,0,0};
 extern u16 gVac[7];//交流电信息
+extern u16 Yout[7];
 extern u32 preEnergy;
 extern PowrCan PowCanDevice;	
 extern u32 gTotalMrEnergy;
 extern u16 gpower[3];
 extern u8 stopPowrSupply;
-extern u8 powerBreak;
+//extern u8 powerBreak;
 extern void setBattMosAndRequest(u8 *pMosPara, CtrlState state);
 u8 usart3ConnetTimeOut=0;
 u8 acdelay=140;
@@ -24,7 +25,6 @@ u8 setBattParaAddr = 0;
 TestLogicFlag testFlag = {0,1,1};
 u8 setDisChargeMospara = MOS_ON;
 u8 setChargeMospara = MOS_ON;
-u8 contactorOpen = 0;   // 0: K1接触器导通，1: K1接触器关断
 u8 startupBattCheckDone = 0;
 
 u32 startEnergy[2]={0,0};
@@ -125,7 +125,7 @@ void DownElectronicDetectAC(void)//交流在线检测
 {
 	
 
-	
+	DetectACBoard();
   if((gAcOnLineFlag==0)&&(usart3ConnetTimeOut==0)) //交流配电单元及电能表不在线，取整流模块输入电压
 	{
 			  
@@ -477,6 +477,62 @@ void DownElectronicCtrl(void)//下电逻辑
 	
 }
 
+
+u8 checkBoardState(u32 detectValue)
+{
+	
+	if(detectValue > (5000 - 200) && detectValue < (5000 + 200))
+	{
+		//正常
+		return 2;
+	}
+	else if(detectValue > (2500 - 200) && detectValue < (2500 + 200))
+	{
+		//无市电或油机接入未输出
+		return 1;
+	}
+	else if(detectValue > (2000 - 200) && detectValue < (2000 + 200))
+	{
+		//未接或故障  
+		return 0;
+	}
+	
+	
+}
+
+u16 detectVol = 0;
+u8 detectACExistFlag = 0;
+void DetectACBoard(void)
+{
+	static s8 preSupplyType = -1;
+	
+	u8 state1 = 0;
+	u8 index = 0;
+	s32 detectV = 0;
+	
+	
+	//原传感器1口  现为市电采样口
+	detectV = 3300 * Yout[0];	//mv
+	detectV = detectV >> 12;
+	detectV =  (detectV - 2000) * 5;
+	if(detectV < 0)
+		detectV = 0;
+	state1 = checkBoardState(detectV);
+	detectVol = detectV;
+	
+	if(state1 == 1)
+	{
+		detectACExistFlag = 0;
+	}
+	else if(state1 == 2)
+	{
+		detectACExistFlag = 1;
+	}
+
+	
+}
+
+
 extern h52c0 gh52c0;
 u8 cutFlag =1;
 u16 maxStDownV = 0;
@@ -485,116 +541,107 @@ void battCut(u8 addr)
     u8 index = addr - 1;
     u16 dcVolt = *((u16 *)&gpSysData[DCVOLTAGE]);
 
-    // ===== 启动：上电发送 MOS ON =====
-    if (!startupBattCheckDone)
-    {
-        setBattMosAndRequest(&setChargeMospara, MOS_ON);
-        setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
-        startupBattCheckDone = 1;
-    }
-
-    // ===== 启动：等 minBattVol 有效后判断电压 =====
-    static bool voltCheckDone = false;
-    if (!voltCheckDone && minBattVol > 0)
-    {
-        if (minBattVol > 4320)
-        {
-            pgh52c0->setdo(2);
-            contactorOpen = 1;
-        }
-        voltCheckDone = true;
-    }
-		
-		static u8 openOnOff =0;
-		
-		if(contactorOpen)
+		if(detectACExistFlag)
 		{
-			cutFlag = 0;
+			powerBreak = 0;//市电正常
 		}
 		else
 		{
-			cutFlag = 1;
+			powerBreak = 1;//市电中断
 		}
 		
-	for(u8 branchCount = 0; branchCount < TOTAL_USER; branchCount++ )
-	{
-		if(gSwitchPara[ branchCount].st_downV > maxStDownV)
+		// ===== 启动：上电发送 MOS ON =====
+		if (!startupBattCheckDone)
 		{
-			u16 v = gSwitchPara[branchCount].st_downV;
-			if(v==0xFFFF)
-				continue;
-			if(v >= 4200 && v <= 5500 && v > maxStDownV)
-					maxStDownV = v;
-			}
-
-	}
-	
-	if(dcVolt>Volcut)
-	{
-
-		if(gh52c0.m_result[2] > 10)
-		{
-				battcurTime = 0;
-			if(battTime >= 3)//延时3秒避免分流器上有残余电流数据
-			{
-				powerBreak = 0;
-				pgh52c0->clrdo(2);
-				contactorOpen = 0;
-			}
-				
-			if(battDisOffTime >= 20)//延时3秒避免分流器上有残余电流数据
-			{
-				if(totalBattI<0)
-				{
-					setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
-					 battDisOffTime = 0;
-
-				}
-			}
-
-			if(dcVolt>=recoverVol)
-			{
+					pgh52c0->setdo(2);
 				setBattMosAndRequest(&setChargeMospara, MOS_ON);
+				setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+				startupBattCheckDone = 1;                   
+		}
+		
+	
+		for(u8 branchCount = 0; branchCount < TOTAL_USER; branchCount++ )
+		{
+			if(gSwitchPara[ branchCount].st_downV > maxStDownV)
+			{
+				u16 v = gSwitchPara[branchCount].st_downV;
+				if(v==0xFFFF)
+					continue;
+				if(v >= 4200 && v <= 5500 && v > maxStDownV)
+						maxStDownV = v;
+				}
+
+		}
+		
+		if(dcVolt>Volcut)
+		{
+			if(gh52c0.m_result[2] > 10)
+			{
+
+					battcurTime = 0;
+				
+				if(battTime >= 3)//延时3秒避免分流器上有残余电流数据
+				{
+					pgh52c0->clrdo(2);//闭合接触器
+				}
+					
+//				if(dcVolt>=recoverVol)//电源电压>51V
+//				{
+					if(battDisOffTime >= 20)//延时20秒避免电池电流没获取完
+					{
+						if(totalBattI<0)//电池放电
+						{
+							setBattMosAndRequest(&setDisChargeMospara, MOS_OFF);
+							 battDisOffTime = 0;
+						}
+						else
+						{
+							if(dcVolt>=recoverVol)
+							{
+								if(!powerBreak)//市电正常
+								{
+									setBattMosAndRequest(&setChargeMospara, MOS_ON);
+								}
+								else
+								{
+									setBattMosAndRequest(&setChargeMospara, MOS_OFF);
+								}
+							}
+							else//电源只给负载供电
+							{
+								setBattMosAndRequest(&setChargeMospara, MOS_OFF);
+							}
+						}
+
+					}
+//				}
+
+
 			}
 			else
 			{
-				setBattMosAndRequest(&setChargeMospara, MOS_OFF);
+				if(battcurTime>=2)//延时两秒钟避免分流器上有残余电流数据
+				{
+						battTime = 0;
+						battDisOffTime = 0;
+						pgh52c0->setdo(2); 
+						setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
+				}
+				
 			}
-
-
-
 		}
 		else
 		{
-			if(battcurTime>=2)
-			{
-				if(gh52c0.m_result[2] <= 10)
-				{
+
+					battcurTime = 0;
 					battTime = 0;
-					battDisOffTime = 0;
-					powerBreak = 1;
-					pgh52c0->setdo(2); 
+				 battDisOffTime = 0;
+					pgh52c0->setdo(2);
 					setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
-				}
-			}
-			
 
 		}
-	}
-	else
-	{
 
-				battcurTime = 0;
-				battTime = 0;
-			 battDisOffTime = 0;
-				powerBreak = 1;
-				pgh52c0->setdo(2);
-				contactorOpen = 1;
-				setBattMosAndRequest(&setDisChargeMospara, MOS_ON);
-
-	}
-
-    // ===== 状态标志 =====
+			// ===== 状态标志 =====
     if (totalBattI < 0)
     {
         g_devStatusFlags &= ~(FLAG_CHARGING | FLAG_NORMAL | FLAG_OFF);
